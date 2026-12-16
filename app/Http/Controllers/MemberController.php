@@ -165,7 +165,8 @@ class MemberController extends Controller
         if ($format !== 'pdf') {
             return response()->view('gym.progress', $data)->header('Cache-Control', 'private, no-store');
         }
-        $pdf = new Dompdf(new Options(['defaultFont' => 'DejaVu Sans', 'defaultMediaType' => 'print', 'isRemoteEnabled' => false]));
+        $pdf = new Dompdf(new Options(['defaultFont' => 'DejaVu Sans', 'defaultMediaType' => 'print', 'isRemoteEnabled' => false,
+            'tempDir' => sys_get_temp_dir(), 'fontCache' => sys_get_temp_dir()]));
         $pdf->setPaper('A4');
         $pdf->loadHtml(view('gym.statement', $data)->render(), 'UTF-8');
         $pdf->render();

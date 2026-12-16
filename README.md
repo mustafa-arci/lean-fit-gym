@@ -40,3 +40,35 @@ check-in. Set `APP_URL` for your deployment and leave debug mode disabled.
 
 The self-hosted QR libraries are jsQR 1.4.0 (Apache-2.0) and qrcode-generator 2.0.4
 (MIT). The gym photo is sourced from Unsplash.
+
+## Deploy on Vercel
+
+The repo includes `vercel.json` and `api/index.php`, which run Laravel on the
+community [`vercel-php`](https://github.com/vercel-community/php) runtime.
+Vercel's file system is read-only and temporary, so use Postgres (for example
+Neon from the Vercel Marketplace) instead of SQLite, and set these project
+environment variables:
+
+```
+APP_KEY=base64:...            # php artisan key:generate --show
+APP_ENV=production
+APP_DEBUG=false
+APP_URL=https://your-domain
+DB_CONNECTION=pgsql
+DB_URL=<Postgres connection URL>
+DB_SSLMODE=require
+LOG_CHANNEL=stderr
+SESSION_SECURE_COOKIE=true
+TRUST_PROXIES=*
+VIEW_COMPILED_PATH=/tmp
+APP_CONFIG_CACHE=/tmp/config.php
+APP_EVENTS_CACHE=/tmp/events.php
+APP_PACKAGES_CACHE=/tmp/packages.php
+APP_ROUTES_CACHE=/tmp/routes.php
+APP_SERVICES_CACHE=/tmp/services.php
+SETUP_TOKEN=<long random string>
+```
+
+After the first deploy, open `/setup/<SETUP_TOKEN>/migrate` once: it runs the
+migrations, then asks for the owner account. Open it again after later deploys
+that add migrations. Remove `SETUP_TOKEN` to turn the page off.

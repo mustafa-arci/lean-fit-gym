@@ -13,7 +13,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // Hosting platforms such as Vercel terminate HTTPS at their proxy.
+        if (env('TRUST_PROXIES')) {
+            $middleware->trustProxies(at: env('TRUST_PROXIES'));
+        }
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->respond(function (Response $response, Throwable $exception, Request $request): Response {

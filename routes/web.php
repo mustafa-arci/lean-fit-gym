@@ -4,8 +4,21 @@ use App\Http\Controllers\AccessController;
 use App\Http\Controllers\FinanceController;
 use App\Http\Controllers\MemberController;
 use App\Http\Controllers\OperationsController;
+use App\Http\Controllers\SetupController;
 use App\Http\Middleware\GymAccess;
 use Illuminate\Support\Facades\Route;
+
+// Runs before the sessions and cache tables exist, so it skips the session and CSRF middleware.
+Route::get('/setup/{token}/migrate', [SetupController::class, 'migrate'])->withoutMiddleware([
+    \Illuminate\Session\Middleware\StartSession::class,
+    \Illuminate\Session\Middleware\AuthenticateSession::class,
+    \Illuminate\View\Middleware\ShareErrorsFromSession::class,
+    \Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class,
+    \Illuminate\Cookie\Middleware\EncryptCookies::class,
+    \Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse::class,
+]);
+Route::get('/setup/{token}', [SetupController::class, 'show'])->middleware('throttle:10,1');
+Route::post('/setup/{token}', [SetupController::class, 'store'])->middleware('throttle:5,1');
 
 Route::get('/login', fn () => response()->view('gym.login')->header('Cache-Control', 'private, no-store'))
     ->middleware('guest')->name('login');
